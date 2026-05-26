@@ -67,7 +67,7 @@
                 class="form-select"
                 required>
             <option value="">-- Pilih Kategori Boneka --</option>
-            @foreach($kategoriBoneka as $kategori)
+            @foreach($kategoris as $kategori)
                 <option value="{{ $kategori->id }}"
                     {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
                     {{ $kategori->nama_kategori }}

@@ -43,11 +43,23 @@ class Product extends Model
         parent::boot();
 
         static::creating(function ($product) {
-            $product->slug = Str::slug($product->nama_produk);
+            $base = Str::slug($product->nama_produk);
+            $slug = $base;
+            $i = 1;
+            while (self::withTrashed()->where('slug', $slug)->exists()) {
+                $slug = $base . '-' . $i++;
+            }
+            $product->slug = $slug;
         });
 
         static::updating(function ($product) {
-            $product->slug = Str::slug($product->nama_produk);
+            $base = Str::slug($product->nama_produk);
+            $slug = $base;
+            $i = 1;
+            while (self::withTrashed()->where('slug', $slug)->where('id', '!=', $product->id)->exists()) {
+                $slug = $base . '-' . $i++;
+            }
+            $product->slug = $slug;
         });
     }
 }

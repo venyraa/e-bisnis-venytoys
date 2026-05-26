@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Agenda;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AgendaController extends Controller
 {
@@ -26,7 +27,7 @@ class AgendaController extends Controller
             'deskripsi' => 'required',
             'tanggal' => 'nullable|date',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'status' => 'required'
+            // status removed: agenda treated as informational, no active/nonaktif flag
         ]);
 
         if ($request->hasFile('foto')) {
@@ -51,10 +52,14 @@ class AgendaController extends Controller
             'deskripsi' => 'required',
             'tanggal' => 'nullable|date',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'status' => 'required'
+            // status removed
         ]);
 
         if ($request->hasFile('foto')) {
+            // delete old foto if exists
+            if ($agenda->foto) {
+                Storage::disk('public')->delete($agenda->foto);
+            }
             $data['foto'] = $request->file('foto')->store('agenda', 'public');
         }
 

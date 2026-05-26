@@ -14,14 +14,24 @@
 
 <input type="date" name="tanggal" class="form-control mb-2">
 
-<input type="file" name="foto" class="form-control mb-2">
+@if($agenda->foto)
+    <div class="mb-2">
+        <img id="current-agenda" src="{{ asset('storage/'.$agenda->foto) }}" style="max-width:200px; display:block; margin-bottom:8px;" />
+    </div>
+@endif
 
-<select name="status" class="form-control mb-2">
-    <option value="aktif">Aktif</option>
-    <option value="nonaktif">Nonaktif</option>
-</select>
+<input type="file" name="foto" class="form-control mb-2" accept="image/*" onchange="previewAgendaEdit(event)">
+<img id="preview-agenda-edit" src="" style="max-width:200px; display:none; margin-top:8px;" />
 
 <button class="btn btn-success">Simpan</button>
+
+<script>
+function previewAgendaEdit(event) {
+    const preview = document.getElementById('preview-agenda-edit');
+    preview.src = URL.createObjectURL(event.target.files[0]);
+    preview.style.display = 'block';
+}
+</script>
 
 </form>
 

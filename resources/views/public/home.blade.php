@@ -13,7 +13,7 @@
     <div class="position-absolute top-50 start-50 translate-middle text-center">
         <h1 class="fw-bold display-5">Veny Toys 🧸</h1>
         <p>Boneka Handmade & Edukasi Kreatif</p>
-        <a href="/produk" class="btn btn-light mt-3 px-4">
+        <a href="/product" class="btn btn-light mt-3 px-4">
             Jelajahi Produk
         </a>
     </div>
@@ -47,25 +47,42 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="fw-bold">Produk Kami</h2>
-            <a href="/produk" class="text-decoration-none">Lihat Semua →</a>
+            <a href="/product" class="text-decoration-none">Lihat Semua →</a>
         </div>
 
         <div class="row">
-            @for($i = 0; $i < 3; $i++)
+            @forelse($products as $product)
                 <div class="col-md-4 mb-4">
                     <div class="card shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1"
+                        <img src="{{ asset('storage/'.$product->gambar) }}"
                              class="card-img-top"
                              style="height:200px; object-fit:cover;">
-                        <div class="card-body">
-                            <h5 class="card-title">Produk Contoh</h5>
-                            <p class="text-muted small">
-                                Deskripsi singkat produk.
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ $product->nama_produk }}</h5>
+                            <p class="text-muted small flex-grow-1">
+                                {{ \Illuminate\Support\Str::limit($product->deskripsi, 80) }}
                             </p>
+                            <h6 class="text-primary fw-bold">Rp {{ number_format($product->harga) }}</h6>
+                            <div class="d-flex gap-2 mt-2 flex-wrap">
+                                <a href="{{ url('/product/'.$product->slug) }}" class="btn btn-outline-primary">
+                                    Lihat Detail
+                                </a>
+                                <form action="{{ route('cart.add', ['product' => $product->id]) }}" method="POST" class="m-0">
+                                    @csrf
+                                    <input type="hidden" name="qty" value="1">
+                                    <button type="submit" class="btn btn-primary">
+                                        🛒 Keranjang
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-            @endfor
+            @empty
+                <div class="col-12">
+                    <p class="text-center">Belum ada produk tersedia.</p>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>
@@ -79,21 +96,28 @@
         </div>
 
         <div class="row">
-            @for($i = 0; $i < 3; $i++)
+            @forelse($agendas as $agenda)
                 <div class="col-md-4 mb-4">
                     <div class="card shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f"
-                             class="card-img-top"
-                             style="height:200px; object-fit:cover;">
+                        @if($agenda->foto)
+                            <img src="{{ asset('storage/'.$agenda->foto) }}"
+                                 class="card-img-top"
+                                 style="height:200px; object-fit:cover;">
+                        @endif
                         <div class="card-body">
-                            <h5 class="card-title">Kunjungan Industri</h5>
+                            <h5 class="card-title">{{ $agenda->judul }}</h5>
                             <p class="text-muted small">
-                                Dokumentasi kegiatan edukasi dan workshop.
+                                {{ \Illuminate\Support\Str::limit($agenda->deskripsi, 80) }}
                             </p>
+                            <a href="{{ url('/edukasi/'.$agenda->slug) }}" class="btn btn-outline-primary mt-2">Lihat Detail</a>
                         </div>
                     </div>
                 </div>
-            @endfor
+            @empty
+                <div class="col-12">
+                    <p class="text-center">Belum ada agenda tersedia.</p>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>

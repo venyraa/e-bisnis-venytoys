@@ -30,10 +30,20 @@
                             Rp {{ number_format($product->harga) }}
                         </h6>
 
-                        <a href="{{ url('/product/'.$product->slug) }}"
-                           class="btn btn-outline-primary mt-2">
-                            Lihat Detail
-                        </a>
+                        <div class="d-flex gap-2 mt-2 flex-wrap">
+                            <a href="{{ url('/product/'.$product->slug) }}"
+                               class="btn btn-outline-primary">
+                                Lihat Detail
+                            </a>
+
+                            <form action="{{ route('cart.add', ['product' => $product->id]) }}" method="POST" class="m-0">
+                                @csrf
+                                <input type="hidden" name="qty" value="1">
+                                <button type="submit" class="btn btn-primary">
+                                    🛒 Keranjang
+                                </button>
+                            </form>
+                        </div>
 
                     </div>
                 </div>
@@ -41,7 +51,11 @@
         @empty
             <p>Belum ada produk tersedia.</p>
         @endforelse
-    </div>
+        </div>
 
-</div>
+        <div class="d-flex justify-content-center mt-4">
+            {{ $products->links('pagination::bootstrap-5') }}
+        </div>
+
+    </div>
 @endsection

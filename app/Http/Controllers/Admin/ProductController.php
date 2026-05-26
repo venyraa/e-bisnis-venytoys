@@ -8,6 +8,7 @@ use App\Models\Kategori;
 use App\Models\Bahan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 
@@ -40,8 +41,13 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        // If a product with same name exists (including soft-deleted), reject with message
+        if (Product::withTrashed()->where('nama_produk', $request->input('nama_produk'))->exists()) {
+            return back()->withErrors(['nama_produk' => 'Produk dengan nama ini sudah ada (aktif atau dihapus). Pulihkan produk yang ada atau gunakan nama lain.'])->withInput();
+        }
+
         $validated = $request->validate([
-            'nama_produk' => 'required|string|max:150',
+            'nama_produk' => ['required','string','max:150', Rule::unique('products','nama_produk')],
             'deskripsi'   => 'required|string',
             'harga'       => 'required|numeric',
             'ukuran'      => 'nullable|string|max:50',
@@ -59,14 +65,27 @@ class ProductController extends Controller
         $validated['status'] = $request->boolean('status');
         $validated['is_featured'] = $request->boolean('is_featured');
 
-        $product = Product::create($validated);
+        DB::beginTransaction();
+        try {
+            $product = Product::create($validated);
 
-        // 🔑 SIMPAN KE PIVOT
-        $product->bahans()->sync($validated['bahan_ids']);
+            // 🔑 SIMPAN KE PIVOT
+            $product->bahans()->sync($validated['bahan_ids']);
 
-        return redirect()
-            ->route('admin.products.index')
-            ->with('success', 'Produk berhasil ditambahkan');
+            DB::commit();
+
+            return redirect()
+                ->route('admin.products.index')
+                ->with('success', 'Produk berhasil ditambahkan');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            // hapus file gambar yang sudah tersimpan agar tidak orphan
+            if (!empty($validated['gambar'])) {
+                Storage::disk('public')->delete($validated['gambar']);
+            }
+
+            throw $e;
+        }
     }
 
     public function edit(Product $product)
@@ -80,8 +99,13 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        // If a different product with same name exists (including soft-deleted), reject with message
+        if (Product::withTrashed()->where('nama_produk', $request->input('nama_produk'))->where('id', '!=', $product->id)->exists()) {
+            return back()->withErrors(['nama_produk' => 'Produk dengan nama ini sudah ada (aktif atau dihapus). Pulihkan produk yang ada atau gunakan nama lain.'])->withInput();
+        }
+
         $validated = $request->validate([
-            'nama_produk' => 'required|string|max:150',
+            'nama_produk' => ['required','string','max:150', Rule::unique('products','nama_produk')->ignore($product->id)],
             'deskripsi'   => 'required|string',
             'harga'       => 'required|numeric',
             'ukuran'      => 'nullable|string|max:50',

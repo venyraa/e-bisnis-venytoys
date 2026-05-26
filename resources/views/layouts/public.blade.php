@@ -27,8 +27,20 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('produk*') ? 'active fw-bold' : '' }}"
-                       href="/produk">Produk</a>
+                    <a class="nav-link {{ request()->is('product*') ? 'active fw-bold' : '' }}"
+                       href="/product">Produk</a>
+                </li>
+
+                <li class="nav-item">
+                    @php $cartCount = array_sum(array_column(session('cart', []), 'qty')); @endphp
+                    <a class="nav-link {{ request()->is('keranjang*') ? 'active fw-bold' : '' }}"
+                       href="/keranjang"
+                       aria-label="Keranjang">
+                        <span class="fs-5">🛒</span>
+                        @if($cartCount > 0)
+                            <span class="badge bg-primary ms-1">{{ $cartCount }}</span>
+                        @endif
+                    </a>
                 </li>
 
                 <li class="nav-item">

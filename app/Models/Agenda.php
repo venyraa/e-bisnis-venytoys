@@ -13,7 +13,6 @@ class Agenda extends Model
         'deskripsi',
         'tanggal',
         'foto',
-        'status'
     ];
 
     protected static function booted()

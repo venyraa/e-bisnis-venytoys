@@ -28,7 +28,7 @@
 
             <hr>
 
-            <form action="/keranjang/tambah/{{ $product->id }}" method="POST">
+            <form action="{{ route('cart.add', ['product' => $product->id]) }}" method="POST">
                 @csrf
 
                 <div class="mb-3">

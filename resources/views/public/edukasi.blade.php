@@ -28,7 +28,7 @@
                         </h5>
 
                         <p class="card-text text-muted small">
-                            {{ \Illuminate\Support\Str::limit($agenda->deskripsi, 80) }}
+                            {{ $agenda->deskripsi ?? 'Deskripsi belum tersedia.' }}
                         </p>
 
                         <div class="mt-auto">

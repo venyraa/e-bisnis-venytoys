@@ -13,12 +13,16 @@
 
 <input type="date" name="tanggal" class="form-control mb-2">
 
-<input type="file" name="foto" class="form-control mb-2">
+<input type="file" name="foto" class="form-control mb-2" accept="image/*" onchange="previewAgenda(event)">
+<img id="preview-agenda" src="" style="max-width:200px; display:none; margin-top:8px;" />
 
-<select name="status" class="form-control mb-2">
-    <option value="aktif">Aktif</option>
-    <option value="nonaktif">Nonaktif</option>
-</select>
+<script>
+function previewAgenda(event) {
+	const preview = document.getElementById('preview-agenda');
+	preview.src = URL.createObjectURL(event.target.files[0]);
+	preview.style.display = 'block';
+}
+</script>
 
 <button class="btn btn-success">Simpan</button>
 
