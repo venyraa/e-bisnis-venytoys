@@ -29,18 +29,21 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
+        html, body { min-height: 100%; }
 
         body {
             margin: 0;
             font-family: 'Segoe UI', system-ui, sans-serif;
             background: var(--bg-page);
             color: var(--text-main);
+            overflow-x: hidden;
         }
 
         /* ── SIDEBAR ── */
         .sidebar {
             position: fixed; top: 0; left: 0;
-            width: var(--sidebar-w); height: 100vh;
+            width: var(--sidebar-w); min-width: var(--sidebar-w);
+            height: 100vh;
             background: var(--pink-light);
             border-right: 1px solid var(--border-c);
             display: flex; flex-direction: column;
@@ -135,6 +138,23 @@
 
         /* ── CONTENT ── */
         .page-content { padding: 24px; flex: 1; }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                position: relative;
+                width: 100%; min-width: auto;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-c);
+            }
+            .main-wrapper { margin-left: 0; }
+            .topbar { position: relative; padding: 0 18px; }
+            .page-content { padding: 18px; }
+            .nav-section { padding: 12px 12px 0; }
+            .nav-link-item { padding: 11px 14px; }
+            .hello-chip { padding: 5px 12px; }
+            .sb-footer { padding: 14px; }
+        }
 
         /* ── SHARED COMPONENTS ── */
         .vt-card {

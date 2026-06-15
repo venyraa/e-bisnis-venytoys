@@ -28,6 +28,10 @@ Route::get('/edukasi', function () {
     return view('public.edukasi', compact('agendas'));
 });
 
+Route::get('/profile', function () {
+    return view('public.profile');
+});
+
 Route::get('/edukasi/{slug}', function ($slug) {
     $agenda = Agenda::where('slug', $slug)->firstOrFail();
     return view('public.detail-edukasi', compact('agenda'));
